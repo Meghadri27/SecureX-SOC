@@ -1,0 +1,75 @@
+SECUREX SOC — PHASE 2: NETWORK TRAFFIC ANALYSIS
+================================================
+
+1. OBJECTIVE
+Capture and analyze network traffic using tcpdump and TShark
+to establish baseline behavior and document observed protocols.
+
+2. TOOLS
+- tcpdump
+- TShark (Wireshark command-line analyzer)
+- Wazuh services for supporting connection identification
+
+3. CAPTURE A: BASELINE TRAFFIC
+File: securex_capture.pcap
+Packets: 131
+Duration: 39.695736 seconds
+File size: approximately 13 kB
+SHA-256:
+258ea405323b11e4310998c14716088601be3ac9092c3296e7b934db4dcfd340
+
+Observations:
+- SSH traffic between 10.0.2.15:22 and 10.0.2.2:54559.
+- Traffic between 10.0.2.2:49735 and 10.0.2.15:1514.
+- The SSH connection was associated with sshd.
+- The port 1514 connection was associated with wazuh-remoted.
+- The port 1514 payload included the recognizable header "001#!AES:".
+
+4. CAPTURE B: DNS AND TLS TRAFFIC
+File: securex_dns_https.pcap
+Packets: 364
+Duration: 57.971953 seconds
+File size: approximately 48 kB
+SHA-256:
+2893762c58b9321755884758c0c4a0a1121dd14221405843b99c41ad69935ee0
+
+Protocol hierarchy:
+- Ethernet: 364 frames
+- IPv4: 364 frames
+- TCP: 356 frames
+- UDP: 8 frames
+- SSH: 189 frames
+- TLS: 23 frames
+- DNS: 8 frames
+
+DNS observations:
+- Queries for google.com and youtube.com.
+- Both A and AAAA query types were observed.
+- Responses had DNS response code 0 (No error).
+- DNS server: 192.168.29.1.
+
+TLS observations:
+- google.com SNI observed with destination 192.178.158.113.
+- youtube.com SNI observed with destination 142.250.146.190.
+- The destination addresses matched addresses returned in the captured DNS responses.
+
+5. INTERPRETATION
+The observed traffic is consistent with routine SSH management,
+Wazuh monitoring, and web browsing. No confirmed malicious
+activity was established from these two captures.
+
+6. LIMITATIONS
+- The captures are short and reflect only the traffic visible on
+  the selected VM interface.
+- Encrypted SSH and TLS payloads were not interpreted as plaintext.
+- A lack of suspicious traffic in these captures does not prove
+  the system is free from compromise.
+- No attack simulation or malicious indicator was confirmed in
+  this phase.
+
+7. EVIDENCE FILES
+~/securex_capture.pcap
+~/securex_dns_https.pcap
+~/securex_network_evidence.txt
+
+END OF REPORT

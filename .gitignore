@@ -1,0 +1,27 @@
+﻿# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*api_key*
+*apikey*
+*secret*
+*credentials*
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# Local editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Backup files
+*.bak
+*.tmp

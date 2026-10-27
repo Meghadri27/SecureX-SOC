@@ -1,0 +1,18 @@
+SecureX SOC - Network Capture Evidence
+======================================
+
+Baseline capture:
+Number of packets:   131
+File size:           13 kB
+Capture duration:    39.695736 seconds
+SHA256:              258ea405323b11e4310998c14716088601be3ac9092c3296e7b934db4dcfd340
+                     Number of packets = 131
+258ea405323b11e4310998c14716088601be3ac9092c3296e7b934db4dcfd340  /home/meg/securex_capture.pcap
+
+DNS/TLS capture:
+Number of packets:   364
+File size:           48 kB
+Capture duration:    57.971953 seconds
+SHA256:              2893762c58b9321755884758c0c4a0a1121dd14221405843b99c41ad69935ee0
+                     Number of packets = 364
+2893762c58b9321755884758c0c4a0a1121dd14221405843b99c41ad69935ee0  /home/meg/securex_dns_https.pcap

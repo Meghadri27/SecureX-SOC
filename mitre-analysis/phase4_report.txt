@@ -1,0 +1,60 @@
+SECUREX SOC CAPSTONE
+PHASE 4 - MITRE ATT&CK MAPPING AND WAZUH ALERT REVIEW
+
+1. OBJECTIVE
+Develop a Python tool to demonstrate MITRE ATT&CK technique mapping
+and review existing Wazuh alerts without inventing unsupported mappings.
+
+2. TOOL
+Script: /home/meg/securex-mitre/mitre_mapper.py
+Sample input: /home/meg/securex-mitre/sample_alert.json
+Language: Python 3
+
+3. ILLUSTRATIVE EVENT-CATEGORY MAPPINGS
+failed_login          -> T1110     Brute Force
+powershell_execution  -> T1059.001 PowerShell
+network_connection    -> T1071     Application Layer Protocol
+file_integrity_change -> T1565.001 Stored Data Manipulation
+
+These are illustrative triage mappings, not proof that an attack occurred.
+
+4. VALIDATION PERFORMED
+- Python syntax compilation completed successfully.
+- The failed_login demonstration mapping produced JSON output.
+- An unmapped Wazuh alert was classified as unmapped_requires_review.
+- The existing T1078 mapping and tactics were preserved.
+- The existing T1548.003 mapping was preserved.
+- The saved sample alert passed JSON validation.
+- Sample alert ownership was corrected to the meg user.
+
+5. ALERT REVIEW FINDINGS
+A previous review of 1,093 Wazuh alert records found:
+- 441 records with existing MITRE IDs.
+- 652 records without MITRE IDs.
+- Rule 60608 accounted for 539 unmapped records and described Windows
+  Error Reporting LiveKernelEvent summaries.
+
+Other reviewed examples:
+- Rule 60642: Software protection service scheduled successfully.
+- Rule 5501: PAM login session opened; existing mapping T1078.
+- Rule 5402: Successful sudo to ROOT executed; existing mapping T1548.003.
+- Rule 52002: AppArmor DENIED involving tcpdump.
+
+These records must be interpreted in context. A missing mapping or
+security-related log message alone does not establish malicious activity.
+
+6. SAFETY AND LIMITATIONS
+- Existing Wazuh mappings are preserved.
+- Unmapped alerts are flagged for review, not automatically assigned
+  a MITRE technique.
+- Demonstration mappings are hypotheses for triage.
+- The tool does not prove attacker intent or determine maliciousness
+  independently.
+
+7. FILES
+Python tool: /home/meg/securex-mitre/mitre_mapper.py
+Backup: /home/meg/securex-mitre/mitre_mapper.py.bak
+Sample alert: /home/meg/securex-mitre/sample_alert.json
+Validation report: /home/meg/securex-mitre/phase4_report.txt
+
+PHASE 4 STATUS: Core implementation and documented validation complete.

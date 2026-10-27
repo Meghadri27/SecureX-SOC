@@ -1,0 +1,245 @@
+SECUREX SOC CAPSTONE
+INCIDENT INVESTIGATION AND DETECTION VALIDATION REPORT
+======================================================
+
+Report date: 24 October 2026
+Environment: Ubuntu Server, Wazuh SIEM, Windows endpoint
+Investigation type: Security monitoring validation and alert review
+
+1. EXECUTIVE SUMMARY
+--------------------
+SecureX SOC was developed to demonstrate centralized security
+monitoring, endpoint event collection, custom detection, network
+traffic analysis, IOC reputation lookup, and MITRE ATT&CK mapping.
+
+The Windows endpoint successfully generated events that matched
+custom Wazuh rule 100101 at alert level 5. The dashboard displayed
+four matching events for agent SecureX-Windows-Host.
+
+Two short network captures were analyzed. Their observed traffic
+was consistent with SSH management, Wazuh monitoring, DNS queries,
+and TLS web traffic. No confirmed malicious activity was established
+from these captures.
+
+The Python IOC checker and MITRE mapper passed their documented
+validation tests. The available evidence demonstrates monitoring
+and investigation functionality; it does not establish a confirmed
+cyberattack or prove that the environment is free of compromise.
+
+2. SCOPE AND ENVIRONMENT
+------------------------
+Components:
+- Wazuh Manager 4.14.9 on Ubuntu Server.
+- Windows agent: SecureX-Windows-Host.
+- Custom Wazuh detection rule: 100101.
+- tcpdump and TShark for PCAP analysis.
+- Python IOC checker using VirusTotal reports.
+- Python MITRE ATT&CK mapping and alert-review utility.
+
+Investigation areas:
+- Endpoint event collection and custom rule validation.
+- Baseline and DNS/TLS network traffic.
+- Indicator reputation lookup and input validation.
+- Existing Wazuh alert review and MITRE technique mapping.
+
+3. WAZUH DETECTION VALIDATION
+-----------------------------
+The Threat Hunting Events view was filtered using:
+rule.id: 100101
+
+Observed dashboard results:
+- Matching events: 4.
+- Agent: SecureX-Windows-Host.
+- Rule ID: 100101.
+- Rule level: 5.
+- Custom rule description:
+  SecureX SOC: Custom Windows application event detected.
+
+The four displayed records included the custom application detection
+and three earlier SecureX diagnostic test detections.
+
+Assessment:
+The dashboard evidence confirms that the test events were collected
+and matched the custom Wazuh rule. This validates the tested event
+collection and detection path. It does not demonstrate detection of
+a real attacker or malicious behavior.
+
+Evidence:
+- Screenshot: SecureX_Custom_Rule_100101.png
+  (saved by the project owner on the Windows host; copy it into the
+  project evidence folder before final submission).
+
+4. NETWORK TRAFFIC ANALYSIS
+---------------------------
+Tools: tcpdump and TShark.
+
+Capture A: securex_capture.pcap
+- Packets: 131.
+- Duration: 39.695736 seconds.
+- Approximate size: 13 kB.
+- SHA-256:
+  258ea405323b11e4310998c14716088601be3ac9092c3296e7b934db4dcfd340
+
+Observations:
+- SSH traffic between 10.0.2.15:22 and 10.0.2.2:54559.
+- Traffic between 10.0.2.2:49735 and 10.0.2.15:1514.
+- The SSH connection was associated with sshd.
+- Port 1514 traffic was associated with wazuh-remoted.
+- A recognizable "001#!AES:" header was observed in the port 1514
+  payload.
+
+Capture B: securex_dns_https.pcap
+- Packets: 364.
+- Duration: 57.971953 seconds.
+- Approximate size: 48 kB.
+- SHA-256:
+  2893762c58b9321755884758c0a4a0a1121dd14221405843b99c41ad69935ee0
+
+Protocol observations:
+- Ethernet: 364 frames.
+- IPv4: 364 frames.
+- TCP: 356 frames.
+- UDP: 8 frames.
+- SSH: 189 packets.
+- TLS: 23 packets.
+- DNS: 8 packets.
+
+DNS and TLS observations:
+- Queries included google.com and youtube.com.
+- A and AAAA query types were observed.
+- DNS responses had response code 0 (No error).
+- DNS server: 192.168.29.1.
+- TLS SNI included google.com, destination 192.178.158.113.
+- TLS SNI included youtube.com, destination 142.250.146.190.
+- The destination addresses matched addresses in the captured DNS
+  responses.
+
+Assessment:
+The observed traffic was consistent with routine management,
+monitoring, and web browsing. These short captures did not establish
+confirmed malicious activity.
+
+Limitations:
+- Captures reflect only a short period on the selected interface.
+- Encrypted SSH and TLS payloads were not interpreted as plaintext.
+- The absence of suspicious activity in these captures does not
+  prove that the system is uncompromised.
+- No attack simulation or malicious indicator was confirmed in Phase 2.
+
+5. IOC ANALYSIS
+---------------
+Tool:
+- ~/securex-ioc/ioc_checker.py
+
+Log:
+- ~/securex-ioc/investigation_log.jsonl
+
+Validation results:
+- IP 8.8.8.8: VirusTotal report found; malicious 0, suspicious 0,
+  harmless 53, undetected 39.
+- Domain google.com: VirusTotal report found; malicious 1,
+  suspicious 0, harmless 61, undetected 30.
+- Hash of securex_dns_https.pcap:
+  2893762c58b9321755884758c0a4a0a1121dd14221405843b99c41ad69935ee0
+  returned not_found.
+- IP 999.999.999.999 was rejected as invalid_format.
+
+Assessment:
+The tests demonstrate report lookup, logging, and input validation.
+The single malicious detection reported for google.com is not, by
+itself, proof that the domain is malicious. It requires contextual
+investigation and review of the reputation source. A not_found result
+means no report was available for that hash, not that it is safe.
+
+The checker queries indicator reports; it does not upload files.
+VirusTotal results depend on available reports and detections at the
+time of lookup.
+
+6. MITRE ATT&CK MAPPING AND ALERT REVIEW
+----------------------------------------
+Tool:
+- ~/securex-mitre/mitre_mapper.py
+
+Illustrative mappings tested:
+- failed_login -> T1110, Brute Force.
+- powershell_execution -> T1059.001, PowerShell.
+- network_connection -> T1071, Application Layer Protocol.
+- file_integrity_change -> T1565.001, Stored Data Manipulation.
+
+These mappings are illustrative triage hypotheses, not evidence that
+the corresponding techniques occurred.
+
+A previous review of 1,093 Wazuh alert records found:
+- 441 records with existing MITRE IDs.
+- 652 records without MITRE IDs.
+- Rule 60608 accounted for 539 unmapped records and described
+  Windows Error Reporting LiveKernelEvent summaries.
+
+Other reviewed records:
+- Rule 60642: Software protection service scheduled successfully.
+- Rule 5501: PAM login session opened; existing mapping T1078.
+- Rule 5402: Successful sudo to ROOT executed; existing mapping
+  T1548.003.
+- Rule 52002: AppArmor DENIED involving tcpdump.
+
+Assessment:
+Missing MITRE mappings do not automatically indicate malicious
+activity. The reviewed records require interpretation in context.
+The mapper preserves existing mappings and flags unmapped alerts for
+review rather than assigning unsupported techniques.
+
+7. FINDINGS AND CONCLUSION
+--------------------------
+Verified project capabilities:
+1. Windows events reached Wazuh and matched custom rule 100101.
+2. Network captures were collected and analyzed with tcpdump/TShark.
+3. The IOC checker performed report lookups and logged results.
+4. Invalid indicator input was rejected.
+5. The MITRE mapper passed documented syntax and functional tests.
+6. Existing Wazuh alert records were reviewed and unmapped records
+   were identified for further review.
+
+No confirmed cyberattack was established by the evidence summarized
+in this report. The project validates selected monitoring and triage
+workflows, not a complete production SOC or an independently verified
+attack-detection capability.
+
+8. RECOMMENDATIONS
+------------------
+- Preserve original PCAPs, report files, IOC logs, and dashboard
+  screenshots as project evidence.
+- Record timestamps, time zone, query filters, rule IDs, and agent
+  names for each demonstration.
+- Investigate reputation findings using multiple sources and context.
+- Review unmapped alerts manually before assigning MITRE techniques.
+- If an attack simulation is performed later, document authorization,
+  exact actions, expected detections, observed alerts, and cleanup.
+- Avoid claiming successful attack detection unless a controlled test
+  generates the expected alert and the result is captured.
+- Keep API keys out of source code, screenshots, and public reports.
+
+9. EVIDENCE FILES
+-----------------
+Network captures:
+- ~/securex_capture.pcap
+- ~/securex_dns_https.pcap
+
+Network reports:
+- ~/securex_network_evidence.txt
+- ~/securex_phase2_report.txt
+
+IOC analysis:
+- ~/securex-ioc/ioc_checker.py
+- ~/securex-ioc/investigation_log.jsonl
+
+MITRE analysis:
+- ~/securex-mitre/mitre_mapper.py
+- ~/securex-mitre/sample_alert.json
+- ~/securex-mitre/phase4_report.txt
+
+Wazuh:
+- Custom rule ID 100101.
+- Dashboard evidence screenshot to be included in the project
+  evidence folder.
+
+END OF REPORT

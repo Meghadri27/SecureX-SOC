@@ -1,0 +1,34 @@
+SECUREX SOC CAPSTONE
+ADDITIONAL TEST - WINDOWS FAILED-LOGON EVENT
+
+1. OBJECTIVE
+Verify that a Windows failed-logon event can be collected by the Wazuh agent and evaluated by the Wazuh manager.
+
+2. OBSERVED EVENT
+Windows event ID: 4625
+Event time (Windows local time shown): 2026-10-27 18:15:13
+Windows computer: WASP
+Wazuh agent: SecureX-Windows-Host (ID 001)
+Wazuh manager: server
+
+3. WAZUH ALERT
+Rule ID: 60122
+Description: Logon Failure - Unknown user or bad password
+Alert level: 5
+Wazuh event ID: 1793105113.1038376
+Evidence file: wazuh-evidence/failed_logon_4625_alert.json
+
+4. OBSERVED DETAILS
+Logon type: 2 (interactive)
+Source address: 127.0.0.1
+Caller process: C:\Windows\System32\svchost.exe
+Target account name: unavailable in the recorded event
+Wazuh supplied MITRE mapping: T1531 (Account Access Removal)
+
+5. INTERPRETATION AND LIMITATIONS
+The same event was found in the Wazuh archives and alert log. This supports successful event collection and rule evaluation.
+The localhost address, missing target account name, and caller process mean the cause should not be assumed. The available evidence does not establish brute-force activity or a confirmed cyberattack.
+The existing Wazuh MITRE mapping is recorded as observed and has not been changed. Its suitability for this event warrants review; a failed logon alone does not establish account access removal.
+This test demonstrates failed-logon event monitoring, not proof of malicious activity.
+
+STATUS: Event collection and Wazuh alerting verified; event cause undetermined.

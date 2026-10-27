@@ -1,0 +1,6 @@
+{"timestamp": "2026-10-23T00:37:37.309594+00:00", "indicator_type": "ip", "indicator": "8.8.8.8", "status": "report_found", "virustotal_stats": {"malicious": 0, "suspicious": 0, "undetected": 39, "harmless": 53, "timeout": 0}}
+{"timestamp": "2026-10-23T00:43:22.359877+00:00", "indicator_type": "hash", "indicator": "2893762c58b9321755884758c0a4a0a1121dd14221405843b99c41ad69935ee0", "status": "not_found", "virustotal_stats": null}
+{"timestamp": "2026-10-23T00:56:37.326296+00:00", "indicator_type": "ip", "indicator": "8.8.8.8", "status": "report_found", "virustotal_stats": {"malicious": 0, "suspicious": 0, "undetected": 39, "harmless": 53, "timeout": 0}}
+{"timestamp": "2026-10-23T00:57:14.335325+00:00", "indicator_type": "hash", "indicator": "2893762c58b9321755884758c0a4a0a1121dd14221405843b99c41ad69935ee0", "status": "not_found", "virustotal_stats": null}
+{"timestamp": "2026-10-23T00:57:42.717461+00:00", "indicator_type": "domain", "indicator": "google.com", "status": "report_found", "virustotal_stats": {"malicious": 1, "suspicious": 0, "undetected": 30, "harmless": 61, "timeout": 0}}
+{"timestamp": "2026-10-23T21:52:09.860838+00:00", "indicator_type": "ip", "indicator": "999.999.999.999", "status": "invalid_format", "virustotal_stats": null}
